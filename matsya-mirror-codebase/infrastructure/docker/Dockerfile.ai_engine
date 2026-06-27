@@ -1,0 +1,23 @@
+FROM nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3-pip python3.11-dev \
+    libglib2.0-0 libsm6 libxext6 libxrender-dev \
+    ffmpeg libopencv-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python dependencies
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Model cache directory
+RUN mkdir -p /models/idm_vton /models/gfpgan /models/realesrgan /models/animatediff
+
+COPY . .
+
+EXPOSE 8001
+CMD ["python3", "server.py"]

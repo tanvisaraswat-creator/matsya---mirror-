@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Dataset — large files, not tracked
+dataset/viton_hd/
+dataset/pairs/
+*.parquet
+
+# Model weights — large binaries, not tracked
+matsya_ai/checkpoints/
+*.pkl
+
+# Logs
+matsya_ai/training.log
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Misc temp files
+inspect_parquet.py

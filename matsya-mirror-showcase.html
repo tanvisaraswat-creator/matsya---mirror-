@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Matsya Mirror — AI Virtual Trial Room | Matsya Fashion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Jost:wght@200;300;400;500;600&display=swap');
+
+  :root {
+    --ivory: #FAF6F0;
+    --cream: #F5EFE4;
+    --beige: #EDE4D5;
+    --champagne: #C9A96E;
+    --gold: #B8902A;
+    --gold-light: #D4AF6A;
+    --maroon: #6B1B2A;
+    --maroon-deep: #4A0E1A;
+    --nude: #D4B896;
+    --warm-brown: #7A5C3A;
+    --text-dark: #2A1F17;
+    --text-mid: #5A4535;
+    --text-light: #9A8870;
+    --white: #FFFFFF;
+    --glass: rgba(255,255,255,0.55);
+    --shadow-soft: 0 8px 40px rgba(107,27,42,0.08);
+    --shadow-card: 0 4px 24px rgba(107,27,42,0.10);
+    --shadow-glow: 0 0 40px rgba(201,169,110,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--ivory);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(250,246,240,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,169,110,0.18);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--maroon);
+  }
+  .nav-logo span { color: var(--champagne); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.78rem; font-weight: 400; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text-mid);
+    text-decoration: none; transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--maroon); }
+  .nav-cta {
+    background: var(--maroon); color: var(--ivory);
+    border: none; padding: 0.65rem 1.8rem;
+    font-family: 'Jost', sans-serif; font-size: 0.75rem;
+    font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s;
+    border-radius: 2px;
+  }
+  .nav-cta:hover { background: var(--maroon-deep); box-shadow: var(--shadow-glow); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    background: linear-gradient(145deg, var(--ivory) 0%, var(--cream) 60%, rgba(201,169,110,0.06) 100%);
+    overflow: hidden;
+  }
+  .hero-bg-orb {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-bg-orb-1 { width: 700px; height: 700px; top: -200px; right: -200px; }
+  .hero-bg-orb-2 { width: 500px; height: 500px; bottom: -100px; left: -150px; }
+
+  .hero-content { max-width: 580px; z-index: 2; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(201,169,110,0.12); border: 1px solid rgba(201,169,110,0.3);
+    padding: 0.4rem 1rem; border-radius: 20px; margin-bottom: 2rem;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--warm-brown);
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--champagne); animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.2rem, 5.5vw, 5rem);
+    font-weight: 300; line-height: 1.08;
+    color: var(--maroon-deep); margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em { font-style: italic; color: var(--champagne); font-weight: 400; }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem; font-weight: 400; font-style: italic;
+    color: var(--warm-brown); margin-bottom: 1.5rem; letter-spacing: 0.02em;
+  }
+  .hero p {
+    font-size: 0.95rem; color: var(--text-mid); margin-bottom: 2.5rem;
+    line-height: 1.8; max-width: 460px;
+  }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-deep));
+    color: var(--ivory); border: none;
+    padding: 1rem 2.4rem; font-family: 'Jost', sans-serif;
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; cursor: pointer;
+    border-radius: 2px; transition: all 0.35s;
+    box-shadow: 0 4px 20px rgba(107,27,42,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(107,27,42,0.35); }
+  .btn-outline {
+    background: transparent; color: var(--maroon);
+    border: 1px solid var(--maroon);
+    padding: 1rem 2.4rem; font-family: 'Jost', sans-serif;
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; cursor: pointer;
+    border-radius: 2px; transition: all 0.35s;
+  }
+  .btn-outline:hover { background: var(--maroon); color: var(--ivory); }
+
+  .hero-visual {
+    position: absolute; right: 4rem; top: 50%; transform: translateY(-50%);
+    width: 520px; z-index: 2;
+  }
+  .hero-phone-mockup {
+    background: linear-gradient(160deg, var(--cream), var(--beige));
+    border-radius: 36px; padding: 3px;
+    box-shadow: 0 40px 100px rgba(107,27,42,0.18), 0 0 0 1px rgba(201,169,110,0.2);
+    width: 280px; margin: 0 auto;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
+  .phone-inner {
+    background: linear-gradient(180deg, var(--maroon-deep) 0%, #2A0A12 100%);
+    border-radius: 33px; overflow: hidden; aspect-ratio: 9/19.5;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .phone-status-bar {
+    padding: 1rem 1.4rem 0;
+    display: flex; justify-content: space-between;
+    font-size: 0.55rem; color: rgba(255,255,255,0.5);
+  }
+  .phone-content { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.8rem; }
+  .phone-header {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; color: var(--champagne); font-style: italic;
+  }
+  .phone-mirror-zone {
+    background: linear-gradient(180deg, rgba(201,169,110,0.08), rgba(201,169,110,0.02));
+    border: 1px solid rgba(201,169,110,0.2); border-radius: 12px;
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.4rem;
+    position: relative; overflow: hidden;
+  }
+  .mirror-figure { font-size: 3.5rem; opacity: 0.8; }
+  .mirror-ai-ring {
+    position: absolute; width: 90px; height: 90px; border-radius: 50%;
+    border: 1.5px solid rgba(201,169,110,0.3);
+    animation: ai-scan 3s linear infinite;
+  }
+  .mirror-ai-ring:nth-child(2) { width: 130px; height: 130px; animation-delay: 0.5s; opacity: 0.5; }
+  .mirror-ai-ring:nth-child(3) { width: 170px; height: 170px; animation-delay: 1s; opacity: 0.25; }
+  @keyframes ai-scan {
+    0% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.6; }
+  }
+  .mirror-label {
+    font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--champagne); margin-top: 0.5rem;
+  }
+  .phone-outfit-strip {
+    display: flex; gap: 0.4rem; overflow-x: auto;
+    scrollbar-width: none; padding: 0.3rem 0;
+  }
+  .outfit-thumb {
+    min-width: 44px; height: 56px; border-radius: 6px;
+    background: linear-gradient(160deg, var(--champagne), var(--nude));
+    opacity: 0.7; flex-shrink: 0; transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .outfit-thumb.active { opacity: 1; box-shadow: 0 0 0 2px var(--champagne); transform: scale(1.05); }
+  .phone-actions { display: flex; gap: 0.5rem; }
+  .phone-btn {
+    flex: 1; padding: 0.55rem 0; border-radius: 6px;
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-deep));
+    color: var(--champagne); font-size: 0.5rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; gap: 0.2rem;
+  }
+
+  /* Floating cards around phone */
+  .float-card {
+    position: absolute; background: var(--glass);
+    backdrop-filter: blur(20px); border: 1px solid rgba(201,169,110,0.25);
+    border-radius: 12px; padding: 0.75rem 1rem;
+    box-shadow: var(--shadow-card);
+    animation: float-card 5s ease-in-out infinite;
+  }
+  .float-card-1 { top: 10%; left: -80px; animation-delay: 0s; }
+  .float-card-2 { bottom: 20%; left: -60px; animation-delay: 1.5s; }
+  .float-card-3 { top: 30%; right: -70px; animation-delay: 0.8s; }
+  @keyframes float-card {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-card-label { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); margin-bottom: 0.2rem; }
+  .float-card-value { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--maroon); }
+  .float-card-sub { font-size: 0.6rem; color: var(--warm-brown); }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 6rem 4rem; }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 1rem;
+  }
+  .section-tag::before { content: '—  '; }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 300; line-height: 1.15;
+    color: var(--maroon-deep); margin-bottom: 1.2rem;
+  }
+  .section-title em { font-style: italic; color: var(--champagne); }
+  .section-desc {
+    font-size: 0.95rem; color: var(--text-mid);
+    max-width: 560px; line-height: 1.85;
+  }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,169,110,0.3), transparent);
+    margin: 0;
+  }
+
+  /* ── PROBLEM / SOLUTION ── */
+  .problem-section {
+    background: linear-gradient(160deg, var(--cream) 0%, var(--ivory) 100%);
+  }
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; margin-top: 3rem;
+  }
+  .problem-list { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; }
+  .problem-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1.2rem 1.4rem;
+    background: rgba(255,255,255,0.6); border-radius: 8px;
+    border: 1px solid rgba(201,169,110,0.12);
+    transition: all 0.3s;
+  }
+  .problem-item:hover { background: rgba(255,255,255,0.9); transform: translateX(6px); box-shadow: var(--shadow-card); }
+  .problem-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .problem-text strong { display: block; font-weight: 500; color: var(--text-dark); margin-bottom: 0.2rem; font-size: 0.9rem; }
+  .problem-text span { font-size: 0.82rem; color: var(--text-light); }
+
+  .solution-card {
+    background: linear-gradient(145deg, var(--maroon-deep), var(--maroon));
+    border-radius: 20px; padding: 2.5rem;
+    color: var(--ivory); position: relative; overflow: hidden;
+  }
+  .solution-card::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.15), transparent 70%);
+  }
+  .solution-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 300; font-style: italic;
+    color: var(--champagne); margin-bottom: 1rem;
+  }
+  .solution-metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.5rem; }
+  .metric-item { text-align: center; padding: 1rem; background: rgba(255,255,255,0.06); border-radius: 10px; border: 1px solid rgba(201,169,110,0.15); }
+  .metric-number { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; color: var(--champagne); }
+  .metric-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-top: 0.2rem; }
+
+  /* ── FEATURES ── */
+  .features-section { background: var(--ivory); }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .feature-card {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 16px; padding: 2rem 1.8rem;
+    transition: all 0.35s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--maroon), var(--champagne));
+    transform: scaleX(0); transition: transform 0.35s; transform-origin: left;
+  }
+  .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(107,27,42,0.12); background: rgba(255,255,255,0.95); }
+  .feature-card:hover::after { transform: scaleX(1); }
+  .feature-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.15), rgba(201,169,110,0.08));
+    border: 1px solid rgba(201,169,110,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1.2rem;
+  }
+  .feature-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; font-weight: 600; color: var(--maroon-deep);
+    margin-bottom: 0.6rem;
+  }
+  .feature-card p { font-size: 0.82rem; color: var(--text-light); line-height: 1.7; }
+  .feature-tag {
+    display: inline-block; margin-top: 1rem;
+    font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--champagne); padding: 0.25rem 0.75rem;
+    background: rgba(201,169,110,0.1); border-radius: 20px;
+  }
+
+  /* ── AI PIPELINE ── */
+  .pipeline-section {
+    background: linear-gradient(160deg, var(--maroon-deep) 0%, #3A0C1A 100%);
+    color: var(--ivory); position: relative; overflow: hidden;
+  }
+  .pipeline-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,169,110,0.07), transparent 60%);
+  }
+  .pipeline-section .section-title { color: var(--ivory); }
+  .pipeline-section .section-desc { color: rgba(255,255,255,0.65); max-width: 500px; }
+  .pipeline-section .section-tag { color: var(--champagne); }
+
+  .pipeline-flow {
+    display: flex; align-items: stretch; gap: 0;
+    margin-top: 3.5rem; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 2;
+  }
+  .pipeline-step {
+    flex: 1; min-width: 130px; max-width: 160px;
+    text-align: center; position: relative;
+  }
+  .pipeline-step:not(:last-child)::after {
+    content: '→';
+    position: absolute; right: -12px; top: 28px;
+    font-size: 1rem; color: rgba(201,169,110,0.4);
+    z-index: 3;
+  }
+  .step-bubble {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(201,169,110,0.1);
+    border: 1.5px solid rgba(201,169,110,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 0.8rem; font-size: 1.2rem;
+    position: relative; transition: all 0.3s;
+  }
+  .step-bubble::before {
+    content: attr(data-step);
+    position: absolute; top: -8px; right: -8px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--champagne); color: var(--maroon-deep);
+    font-size: 0.55rem; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Jost', sans-serif;
+  }
+  .pipeline-step:hover .step-bubble { background: rgba(201,169,110,0.2); transform: scale(1.08); border-color: var(--champagne); }
+  .step-name {
+    font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: rgba(255,255,255,0.75); line-height: 1.4;
+  }
+  .step-desc { font-size: 0.62rem; color: rgba(255,255,255,0.4); margin-top: 0.3rem; }
+
+  .pipeline-detail-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem; margin-top: 3rem; position: relative; z-index: 2;
+  }
+  .pipeline-detail-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .pipeline-detail-card h4 {
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+    color: var(--champagne); margin-bottom: 0.5rem;
+  }
+  .pipeline-detail-card p { font-size: 0.78rem; color: rgba(255,255,255,0.6); line-height: 1.7; }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+  .tech-tag {
+    font-size: 0.6rem; letter-spacing: 0.08em; padding: 0.25rem 0.6rem;
+    background: rgba(201,169,110,0.12); border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 20px; color: var(--champagne);
+  }
+
+  /* ── SCREENS / WIREFRAMES ── */
+  .screens-section { background: var(--cream); }
+  .screens-tabs {
+    display: flex; gap: 0; margin: 2.5rem 0 2rem;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    flex-wrap: wrap;
+  }
+  .screen-tab {
+    padding: 0.75rem 1.5rem; font-size: 0.75rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-light);
+    cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; transition: all 0.3s;
+    font-family: 'Jost', sans-serif;
+  }
+  .screen-tab.active { color: var(--maroon); border-bottom-color: var(--maroon); font-weight: 500; }
+  .screen-tab:hover { color: var(--maroon); }
+
+  .screens-showcase {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .screen-card {
+    background: linear-gradient(160deg, var(--maroon-deep), #2A0A12);
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 16px 48px rgba(107,27,42,0.2), 0 0 0 1px rgba(201,169,110,0.12);
+    aspect-ratio: 9/18; position: relative;
+    transition: all 0.35s; cursor: pointer;
+  }
+  .screen-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 28px 80px rgba(107,27,42,0.3); }
+  .screen-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(74,14,26,0.95), transparent);
+    padding: 1.5rem 1rem 0.8rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem; color: var(--champagne); text-align: center;
+  }
+  .screen-content { padding: 1rem; height: 100%; display: flex; flex-direction: column; }
+  .screen-bar { height: 2px; background: rgba(201,169,110,0.15); border-radius: 1px; margin-bottom: 0.8rem; }
+
+  /* Screen 1 - Splash */
+  .splash-screen .s-logo {
+    text-align: center; margin-top: 30%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; color: var(--champagne); font-style: italic;
+  }
+  .splash-screen .s-tagline {
+    text-align: center; font-size: 0.5rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: rgba(255,255,255,0.4);
+    margin-top: 0.5rem;
+  }
+  .splash-screen .s-ring {
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.2);
+    margin: 1rem auto; display: flex; align-items: center; justify-content: center;
+  }
+  .splash-screen .s-ring-inner {
+    width: 70px; height: 70px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  /* Screen 2 - Upload */
+  .upload-screen .u-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem; color: var(--champagne); text-align: center;
+    margin-bottom: 0.6rem;
+  }
+  .upload-zone {
+    border: 1px dashed rgba(201,169,110,0.3); border-radius: 12px;
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.4rem;
+    background: rgba(201,169,110,0.04);
+  }
+  .upload-zone .uz-icon { font-size: 1.8rem; opacity: 0.7; }
+  .upload-zone .uz-text { font-size: 0.5rem; color: rgba(255,255,255,0.5); text-align: center; line-height: 1.5; }
+  .upload-zone .uz-btn {
+    margin-top: 0.4rem; padding: 0.35rem 0.8rem;
+    background: var(--maroon); border-radius: 4px;
+    font-size: 0.45rem; color: var(--champagne); letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .quality-bars { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.6rem; }
+  .q-bar { display: flex; align-items: center; gap: 0.4rem; }
+  .q-label { font-size: 0.42rem; color: rgba(255,255,255,0.5); width: 35px; }
+  .q-track { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+  .q-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--champagne), var(--gold-light)); }
+
+  /* Screen 3 - Try-On */
+  .tryon-screen .t-image-zone {
+    flex: 1; background: rgba(201,169,110,0.04);
+    border: 1px solid rgba(201,169,110,0.12); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .tryon-screen .t-figure { font-size: 3.2rem; opacity: 0.6; }
+  .ai-processing-ring {
+    position: absolute; width: 80px; height: 80px;
+    border: 1.5px solid rgba(201,169,110,0.3);
+    border-top-color: var(--champagne);
+    border-radius: 50%;
+    animation: spin 2s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-status-bar {
+    display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;
+    background: rgba(201,169,110,0.08); border-radius: 6px; padding: 0.35rem 0.6rem;
+  }
+  .ai-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--champagne); animation: pulse-dot 1.5s infinite; }
+  .ai-text { font-size: 0.42rem; color: rgba(255,255,255,0.6); letter-spacing: 0.06em; }
+
+  /* Screen 4 - Results */
+  .result-screen .r-compare {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem;
+  }
+  .r-panel {
+    background: rgba(201,169,110,0.04); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; position: relative;
+  }
+  .r-panel-label {
+    position: absolute; top: 0.3rem; left: 0; right: 0;
+    text-align: center; font-size: 0.38rem;
+    color: rgba(255,255,255,0.5); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .r-actions { display: flex; gap: 0.3rem; margin-top: 0.5rem; }
+  .r-btn {
+    flex: 1; padding: 0.4rem; border-radius: 5px; text-align: center;
+    font-size: 0.4rem; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .r-btn.primary { background: var(--maroon); color: var(--champagne); }
+  .r-btn.secondary { border: 1px solid rgba(201,169,110,0.2); color: rgba(255,255,255,0.6); }
+
+  /* ── TECH STACK ── */
+  .tech-section { background: var(--ivory); }
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 3rem;
+  }
+  .tech-category h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; font-weight: 600; color: var(--maroon-deep);
+    margin-bottom: 1rem; padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .tech-items { display: flex; flex-direction: column; gap: 0.5rem; }
+  .tech-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.6rem 0.8rem; border-radius: 6px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(201,169,110,0.1);
+    transition: all 0.25s;
+  }
+  .tech-item:hover { background: rgba(255,255,255,0.95); transform: translateX(4px); }
+  .tech-item-icon { font-size: 1rem; width: 24px; text-align: center; }
+  .tech-item-name { font-size: 0.82rem; font-weight: 500; color: var(--text-dark); flex: 1; }
+  .tech-item-purpose { font-size: 0.68rem; color: var(--text-light); }
+  .tier-badge {
+    font-size: 0.55rem; padding: 0.15rem 0.5rem;
+    background: rgba(107,27,42,0.08); color: var(--maroon);
+    border-radius: 20px; white-space: nowrap;
+  }
+
+  /* ── ARCHITECTURE ── */
+  .arch-section { background: var(--cream); }
+  .arch-diagram {
+    background: linear-gradient(160deg, var(--maroon-deep), #2A0A12);
+    border-radius: 24px; padding: 3rem;
+    margin-top: 3rem; position: relative; overflow: hidden;
+  }
+  .arch-diagram::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(201,169,110,0.05), transparent 60%);
+  }
+  .arch-layers { display: flex; flex-direction: column; gap: 1.2rem; position: relative; z-index: 2; }
+  .arch-layer {
+    display: flex; align-items: stretch; gap: 1rem;
+  }
+  .arch-layer-label {
+    writing-mode: vertical-rl; text-orientation: mixed;
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.5); padding: 0.5rem;
+    border-right: 1px solid rgba(201,169,110,0.1);
+    display: flex; align-items: center; justify-content: center;
+    min-width: 36px;
+  }
+  .arch-layer-content { flex: 1; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .arch-node {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 8px; padding: 0.7rem 1rem;
+    font-size: 0.72rem; color: rgba(255,255,255,0.8);
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.3s;
+    flex: 1; min-width: 120px;
+  }
+  .arch-node:hover { background: rgba(201,169,110,0.1); border-color: rgba(201,169,110,0.35); }
+  .arch-node-icon { font-size: 1rem; }
+  .arch-node.highlight { background: rgba(201,169,110,0.12); border-color: rgba(201,169,110,0.3); color: var(--champagne); }
+  .arch-connector { text-align: center; font-size: 0.8rem; color: rgba(201,169,110,0.3); }
+
+  /* ── DATABASE SCHEMA ── */
+  .schema-section { background: var(--ivory); }
+  .schema-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .schema-table {
+    background: rgba(255,255,255,0.7); border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 12px; overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
+  .schema-header {
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-deep));
+    padding: 0.8rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .schema-header h4 { font-size: 0.8rem; font-weight: 500; color: var(--champagne); letter-spacing: 0.05em; }
+  .schema-header-icon { font-size: 0.9rem; }
+  .schema-fields { padding: 0.5rem; }
+  .schema-field {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 0.5rem; border-radius: 5px;
+    transition: background 0.2s;
+  }
+  .schema-field:hover { background: rgba(201,169,110,0.06); }
+  .field-key { font-size: 0.65rem; color: var(--champagne); min-width: 20px; }
+  .field-name { font-size: 0.72rem; color: var(--text-dark); font-family: 'Courier New', monospace; flex: 1; }
+  .field-type { font-size: 0.6rem; color: var(--text-light); }
+
+  /* ── ROADMAP ── */
+  .roadmap-section { background: var(--cream); }
+  .roadmap-timeline { display: flex; gap: 0; margin-top: 3rem; position: relative; }
+  .roadmap-timeline::before {
+    content: '';
+    position: absolute; top: 42px; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--champagne), var(--maroon), var(--champagne));
+    opacity: 0.3;
+  }
+  .roadmap-phase { flex: 1; padding: 0 1rem; text-align: center; }
+  .phase-marker {
+    width: 84px; height: 84px; border-radius: 50%;
+    border: 2px solid rgba(201,169,110,0.3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 1.2rem;
+    background: var(--cream); position: relative; z-index: 2;
+    transition: all 0.3s;
+  }
+  .roadmap-phase:hover .phase-marker { border-color: var(--champagne); background: rgba(201,169,110,0.08); transform: scale(1.05); }
+  .phase-marker.active { background: var(--maroon); border-color: var(--maroon); }
+  .phase-marker.active .phase-number { color: var(--champagne); }
+  .phase-number { font-family: 'Cormorant Garamond', serif; font-size: 0.65rem; color: var(--text-light); letter-spacing: 0.1em; }
+  .phase-emoji { font-size: 1.4rem; }
+  .phase-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-weight: 600; color: var(--maroon-deep); margin-bottom: 0.4rem;
+  }
+  .phase-duration { font-size: 0.65rem; color: var(--champagne); letter-spacing: 0.08em; margin-bottom: 0.8rem; }
+  .phase-tasks { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+  .phase-tasks li {
+    font-size: 0.72rem; color: var(--text-mid);
+    padding: 0.3rem 0; border-bottom: 1px solid rgba(201,169,110,0.08);
+  }
+  .phase-tasks li::before { content: '◆  '; font-size: 0.4rem; color: var(--champagne); vertical-align: middle; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: linear-gradient(160deg, var(--maroon-deep), #1A0008);
+    color: var(--ivory); padding: 4rem;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; color: var(--champagne); font-style: italic; margin-bottom: 0.8rem;
+  }
+  .footer-brand p { font-size: 0.82rem; color: rgba(255,255,255,0.5); line-height: 1.8; }
+  .footer-col h4 {
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); margin-bottom: 1rem;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-col li { font-size: 0.82rem; color: rgba(255,255,255,0.6); cursor: pointer; transition: color 0.2s; }
+  .footer-col li:hover { color: var(--champagne); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.72rem; color: rgba(255,255,255,0.3);
+  }
+  .footer-bottom strong { color: var(--champagne); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,169,110,0.4); border-radius: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .screens-showcase { grid-template-columns: repeat(2, 1fr); }
+    .hero-visual { display: none; }
+    .hero-content { max-width: 100%; }
+    nav { padding: 1rem 2rem; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 768px) {
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .screens-showcase { grid-template-columns: repeat(2, 1fr); }
+    .tech-grid { grid-template-columns: 1fr; }
+    .schema-grid { grid-template-columns: 1fr; }
+    .roadmap-timeline { flex-direction: column; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .pipeline-flow { gap: 1rem; }
+    .pipeline-step:not(:last-child)::after { display: none; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .pipeline-detail-grid { grid-template-columns: 1fr; }
+    .arch-layer { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Matsya <span>Fashion</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pipeline">AI Pipeline</a></li>
+    <li><a href="#screens">Screens</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <button class="nav-cta">Request Demo</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-orb hero-bg-orb-1"></div>
+  <div class="hero-bg-orb hero-bg-orb-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">AI Research Preview &nbsp;·&nbsp; Luxury Fashion Tech</div>
+    <h1>Matsya<br/><em>Mirror</em></h1>
+    <div class="hero-sub">AI Virtual Trial Room</div>
+    <p>Experience the future of luxury Indian fashion with identity-preserving AI try-on technology. Your real face, your real body — only the outfit changes.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Explore Platform</button>
+      <button class="btn-outline">View Architecture</button>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="float-card float-card-1">
+      <div class="float-card-label">AI Accuracy</div>
+      <div class="float-card-value">97.4%</div>
+      <div class="float-card-sub">Identity preserved</div>
+    </div>
+    <div class="float-card float-card-2">
+      <div class="float-card-label">Try-On Speed</div>
+      <div class="float-card-value">3.2s</div>
+      <div class="float-card-sub">HD generation</div>
+    </div>
+    <div class="float-card float-card-3">
+      <div class="float-card-label">Conversion Lift</div>
+      <div class="float-card-value">+43%</div>
+      <div class="float-card-sub">Avg. uplift</div>
+    </div>
+
+    <div class="hero-phone-mockup">
+      <div class="phone-inner">
+        <div class="phone-status-bar">
+          <span>9:41</span><span>●●● 100%</span>
+        </div>
+        <div class="phone-content">
+          <div class="phone-header">Matsya Mirror</div>
+          <div class="phone-mirror-zone">
+            <div class="mirror-ai-ring"></div>
+            <div class="mirror-ai-ring"></div>
+            <div class="mirror-ai-ring"></div>
+            <div class="mirror-figure">👘</div>
+            <div class="mirror-label">AI Processing</div>
+          </div>
+          <div class="phone-outfit-strip">
+            <div class="outfit-thumb active">👗</div>
+            <div class="outfit-thumb">🥻</div>
+            <div class="outfit-thumb">👔</div>
+            <div class="outfit-thumb">🩱</div>
+            <div class="outfit-thumb">👘</div>
+          </div>
+          <div class="phone-actions">
+            <div class="phone-btn">✨ Try On</div>
+            <div class="phone-btn">💾 Save</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROBLEM / SOLUTION -->
+<section class="problem-section" id="problem">
+  <div class="section-tag">The Challenge</div>
+  <div class="section-title">Fashion Commerce<br/><em>Needs Reimagining</em></div>
+  <div class="section-desc">78% of online shoppers hesitate to purchase apparel without trying it. Returns cost the industry $642 billion annually. Matsya Mirror solves this at the intersection of AI and luxury.</div>
+
+  <div class="problem-grid">
+    <ul class="problem-list">
+      <li class="problem-item">
+        <div class="problem-icon">📦</div>
+        <div class="problem-text">
+          <strong>High Return Rates (40–65%)</strong>
+          <span>Customers return items because they look different on them versus the model.</span>
+        </div>
+      </li>
+      <li class="problem-item">
+        <div class="problem-icon">🤔</div>
+        <div class="problem-text">
+          <strong>Purchase Hesitation</strong>
+          <span>Shoppers abandon carts when they can't visualize how an outfit fits their body.</span>
+        </div>
+      </li>
+      <li class="problem-item">
+        <div class="problem-icon">🎭</div>
+        <div class="problem-text">
+          <strong>Lack of Personalization</strong>
+          <span>Existing platforms show generic AI avatars — not the real user's identity or body.</span>
+        </div>
+      </li>
+      <li class="problem-item">
+        <div class="problem-icon">🏛️</div>
+        <div class="problem-text">
+          <strong>No Indian Ethnic Wear AI</strong>
+          <span>Current solutions fail for sarees, lehengas, and embroidered ethnic fashion.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="solution-card">
+      <div class="section-tag" style="color:rgba(201,169,110,0.7)">The Solution</div>
+      <h3>Identity-Preserving<br/>AI Try-On</h3>
+      <p style="font-size:0.85rem; color:rgba(255,255,255,0.65); line-height:1.8;">
+        Matsya Mirror uses state-of-the-art diffusion models fine-tuned specifically on Indian ethnic wear, preserving your real face, body, skin tone, and proportions while realistically mapping garments to your unique form.
+      </p>
+      <div class="solution-metric-grid">
+        <div class="metric-item">
+          <div class="metric-number">97%</div>
+          <div class="metric-label">Identity Preserved</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number">43%</div>
+          <div class="metric-label">Conv. Uplift</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number">62%</div>
+          <div class="metric-label">Return Reduction</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number">3.2s</div>
+          <div class="metric-label">Generation Time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-tag">Platform Features</div>
+  <div class="section-title">Built for<br/><em>Luxury at Scale</em></div>
+  <div class="section-desc">Fifteen intelligent features working in harmony to deliver the most realistic, emotionally immersive virtual try-on experience in Indian fashion.</div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🪞</div>
+      <h3>AI Virtual Try-On</h3>
+      <p>Photorealistic outfit mapping using IDM-VTON + OOTDiffusion. Cloth folds, shadows, and fabric texture preserved at HD resolution.</p>
+      <span class="feature-tag">Core Feature</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👤</div>
+      <h3>Identity Preservation</h3>
+      <p>InsightFace + IP-Adapter ensure your real face, hairstyle, skin tone, and body proportions remain unchanged in every generated image.</p>
+      <span class="feature-tag">AI Core</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✨</div>
+      <h3>HD Enhancement Engine</h3>
+      <p>RealESRGAN 4x upscaling with GFPGAN face restoration for cinema-quality output that makes every try-on feel premium.</p>
+      <span class="feature-tag">Quality</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎬</div>
+      <h3>Animated Preview</h3>
+      <p>AnimateDiff + MagicAnimate bring your outfit to life with natural movement — walking, turning, fabric flowing — in a 3–5 second clip.</p>
+      <span class="feature-tag">Signature Feature</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚖️</div>
+      <h3>Outfit Comparison Mode</h3>
+      <p>Side-by-side before/after and outfit-vs-outfit comparison with swipe gestures for confident purchase decisions.</p>
+      <span class="feature-tag">UX</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📐</div>
+      <h3>AI Size Guidance</h3>
+      <p>Body measurement estimation from upload + smart size recommendation engine trained on Indian body type data.</p>
+      <span class="feature-tag">Personalization</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔮</div>
+      <h3>Style Recommendations</h3>
+      <p>Outfit curation engine powered by user preference learning, occasion context, and Indian fashion trend data.</p>
+      <span class="feature-tag">Discovery</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👗</div>
+      <h3>AI Wardrobe</h3>
+      <p>Save, organize, and revisit your virtual try-ons. Build collections, share looks, and revisit your favorites any time.</p>
+      <span class="feature-tag">Retention</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏪</div>
+      <h3>Multi-Brand Integration</h3>
+      <p>Plug-and-play API for any fashion brand. Unified catalog, consistent try-on quality, and shared intelligence across the ecosystem.</p>
+      <span class="feature-tag">Platform</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AI PIPELINE -->
+<section class="pipeline-section" id="pipeline">
+  <div class="section-tag">AI Architecture</div>
+  <div class="section-title">The Try-On<br/><em>Intelligence Pipeline</em></div>
+  <div class="section-desc">A 10-stage enterprise AI pipeline combining computer vision, generative AI, and real-time enhancement — optimized for Indian ethnic fashion.</div>
+
+  <div class="pipeline-flow">
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="1">📸</div>
+      <div class="step-name">Image Upload</div>
+      <div class="step-desc">User photo</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="2">🔍</div>
+      <div class="step-name">Quality Check</div>
+      <div class="step-desc">AI analyzer</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="3">🦴</div>
+      <div class="step-name">Pose Estimation</div>
+      <div class="step-desc">MediaPipe</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="4">🎭</div>
+      <div class="step-name">Human Parsing</div>
+      <div class="step-desc">Detectron2</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="5">✂️</div>
+      <div class="step-name">Garment Extract</div>
+      <div class="step-desc">SAM + ClothSeg</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="6">🌀</div>
+      <div class="step-name">Cloth Warping</div>
+      <div class="step-desc">TPS Transform</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="7">🎨</div>
+      <div class="step-name">Diffusion Gen</div>
+      <div class="step-desc">IDM-VTON</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="8">👤</div>
+      <div class="step-name">Face Restore</div>
+      <div class="step-desc">GFPGAN</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="9">⬆️</div>
+      <div class="step-name">HD Upscale</div>
+      <div class="step-desc">RealESRGAN</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-bubble" data-step="10">🎬</div>
+      <div class="step-name">Animation</div>
+      <div class="step-desc">AnimateDiff</div>
+    </div>
+  </div>
+
+  <div class="pipeline-detail-grid">
+    <div class="pipeline-detail-card">
+      <h4>🧠 Core Try-On Models</h4>
+      <p>IDM-VTON as the primary diffusion backbone, with OOTDiffusion as fallback. StableVITON for garment warping. Fine-tuned on Indian ethnic wear datasets including sarees, lehengas, kurtis, and embroidered fabrics.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">IDM-VTON</span>
+        <span class="tech-tag">OOTDiffusion</span>
+        <span class="tech-tag">StableVITON</span>
+        <span class="tech-tag">PyTorch</span>
+      </div>
+    </div>
+    <div class="pipeline-detail-card">
+      <h4>👁️ Vision & Perception</h4>
+      <p>MediaPipe for real-time 33-point pose estimation. Detectron2 for dense human parsing with 20 semantic regions. Segment Anything Model (SAM) for pixel-perfect garment extraction.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">MediaPipe</span>
+        <span class="tech-tag">Detectron2</span>
+        <span class="tech-tag">SAM</span>
+        <span class="tech-tag">OpenCV</span>
+      </div>
+    </div>
+    <div class="pipeline-detail-card">
+      <h4>🪄 Identity Preservation</h4>
+      <p>InsightFace ArcFace for facial identity embedding. IP-Adapter for identity conditioning in the diffusion process. GFPGAN v1.4 for photorealistic face restoration and sharpening.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">InsightFace</span>
+        <span class="tech-tag">IP-Adapter</span>
+        <span class="tech-tag">GFPGAN</span>
+        <span class="tech-tag">ArcFace</span>
+      </div>
+    </div>
+    <div class="pipeline-detail-card">
+      <h4>🎬 Animation Engine</h4>
+      <p>AnimateDiff temporal attention modules for smooth motion generation. MagicAnimate for pose-guided human video synthesis. 12–24 frame clips at 512×512 to 1024×1024 resolution.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">AnimateDiff</span>
+        <span class="tech-tag">MagicAnimate</span>
+        <span class="tech-tag">RealESRGAN</span>
+        <span class="tech-tag">FFMPEG</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCREENS -->
+<section class="screens-section" id="screens">
+  <div class="section-tag">UI Wireframes</div>
+  <div class="section-title">Twelve Premium<br/><em>Experience Screens</em></div>
+  <div class="section-desc">Every screen crafted for the luxury fashion consumer — warm, immersive, and emotionally resonant.</div>
+
+  <div class="screens-tabs">
+    <button class="screen-tab active">Core Flow</button>
+    <button class="screen-tab">Discovery</button>
+    <button class="screen-tab">Wardrobe</button>
+    <button class="screen-tab">Admin</button>
+  </div>
+
+  <div class="screens-showcase">
+    <!-- Splash Screen -->
+    <div class="screen-card splash-screen">
+      <div class="screen-content">
+        <div class="phone-status-bar" style="padding:0.8rem 0.8rem 0; font-size:0.45rem; color:rgba(255,255,255,0.4);">
+          <span>9:41</span><span>100%</span>
+        </div>
+        <div class="s-logo">Matsya</div>
+        <div class="s-tagline">See It. Try It. Love It.</div>
+        <div class="s-ring">
+          <div class="s-ring-inner">🪞</div>
+        </div>
+        <div style="text-align:center; margin-top:1rem;">
+          <div style="font-size:0.42rem; color:rgba(255,255,255,0.3); letter-spacing:0.1em;">LOADING MIRROR AI</div>
+          <div style="height:2px; background:rgba(255,255,255,0.05); border-radius:1px; margin:0.5rem 1rem;">
+            <div style="height:100%; width:65%; background:linear-gradient(90deg,var(--maroon),var(--champagne)); border-radius:1px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-label">Splash Screen</div>
+    </div>
+
+    <!-- Upload Screen -->
+    <div class="screen-card">
+      <div class="screen-content upload-screen">
+        <div class="phone-status-bar" style="padding:0.8rem 0.8rem 0; font-size:0.45rem; color:rgba(255,255,255,0.4);">
+          <span>9:41</span><span>100%</span>
+        </div>
+        <div class="u-title">Upload Your Photo</div>
+        <div class="screen-bar"></div>
+        <div class="upload-zone">
+          <div class="uz-icon">📸</div>
+          <div class="uz-text">Full body photo<br/>Good lighting · Front-facing<br/>Clear background</div>
+          <div class="uz-btn">Choose Photo</div>
+        </div>
+        <div class="quality-bars">
+          <div class="q-bar"><div class="q-label">Lighting</div><div class="q-track"><div class="q-fill" style="width:88%"></div></div></div>
+          <div class="q-bar"><div class="q-label">Pose</div><div class="q-track"><div class="q-fill" style="width:100%"></div></div></div>
+          <div class="q-bar"><div class="q-label">Focus</div><div class="q-track"><div class="q-fill" style="width:76%"></div></div></div>
+        </div>
+      </div>
+      <div class="screen-label">Photo Upload</div>
+    </div>
+
+    <!-- Try-On Screen -->
+    <div class="screen-card">
+      <div class="screen-content tryon-screen">
+        <div class="phone-status-bar" style="padding:0.8rem 0.8rem 0; font-size:0.45rem; color:rgba(255,255,255,0.4);">
+          <span>9:41</span><span>100%</span>
+        </div>
+        <div class="u-title">AI Try-On</div>
+        <div class="t-image-zone">
+          <div class="ai-processing-ring"></div>
+          <div class="t-figure">👗</div>
+        </div>
+        <div class="ai-status-bar">
+          <div class="ai-dot"></div>
+          <div class="ai-text">Mapping garment to body geometry…</div>
+        </div>
+        <div class="phone-outfit-strip">
+          <div class="outfit-thumb active">🥻</div>
+          <div class="outfit-thumb">👗</div>
+          <div class="outfit-thumb">👘</div>
+          <div class="outfit-thumb">🩱</div>
+        </div>
+      </div>
+      <div class="screen-label">AI Try-On</div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="screen-card">
+      <div class="screen-content result-screen">
+        <div class="phone-status-bar" style="padding:0.8rem 0.8rem 0; font-size:0.45rem; color:rgba(255,255,255,0.4);">
+          <span>9:41</span><span>100%</span>
+        </div>
+        <div class="u-title">Your Look ✨</div>
+        <div class="r-compare">
+          <div class="r-panel">
+            <div class="r-panel-label">Before</div>
+            👤
+          </div>
+          <div class="r-panel" style="border:1px solid rgba(201,169,110,0.2);">
+            <div class="r-panel-label">After</div>
+            👘
+          </div>
+        </div>
+        <div style="background:rgba(201,169,110,0.08); border-radius:6px; padding:0.4rem 0.6rem; margin-top:0.4rem;">
+          <div style="font-size:0.42rem; color:rgba(255,255,255,0.5);">Mystic Silk Lehenga · ₹18,500</div>
+          <div style="font-size:0.38rem; color:rgba(201,169,110,0.6);">AI Match Score: 96% ●●●●○</div>
+        </div>
+        <div class="r-actions">
+          <div class="r-btn primary">🛍️ Buy Now</div>
+          <div class="r-btn secondary">💾 Save</div>
+        </div>
+      </div>
+      <div class="screen-label">Try-On Result</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE -->
+<section class="arch-section" id="architecture">
+  <div class="section-tag">System Design</div>
+  <div class="section-title">Enterprise-Grade<br/><em>Cloud Architecture</em></div>
+  <div class="section-desc">A scalable, GPU-accelerated microservices architecture designed for millions of concurrent users, with sub-4-second inference times.</div>
+
+  <div class="arch-diagram">
+    <div class="arch-layers">
+      <div class="arch-layer">
+        <div class="arch-layer-label">Client Layer</div>
+        <div class="arch-layer-content">
+          <div class="arch-node highlight"><span class="arch-node-icon">📱</span> Mobile App (React Native)</div>
+          <div class="arch-node highlight"><span class="arch-node-icon">💻</span> Web App (Next.js 14)</div>
+          <div class="arch-node"><span class="arch-node-icon">🛒</span> Brand Partner SDK</div>
+          <div class="arch-node"><span class="arch-node-icon">🔌</span> REST / GraphQL API</div>
+        </div>
+      </div>
+      <div class="arch-connector">↓ CDN + Edge (Cloudflare) ↓</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Gateway</div>
+        <div class="arch-layer-content">
+          <div class="arch-node"><span class="arch-node-icon">🔐</span> Auth (JWT + OAuth2)</div>
+          <div class="arch-node"><span class="arch-node-icon">⚖️</span> Load Balancer (NGINX)</div>
+          <div class="arch-node"><span class="arch-node-icon">🛡️</span> Rate Limiting + WAF</div>
+          <div class="arch-node"><span class="arch-node-icon">📊</span> API Gateway</div>
+        </div>
+      </div>
+      <div class="arch-connector">↓ Internal Microservices Bus ↓</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Services</div>
+        <div class="arch-layer-content">
+          <div class="arch-node"><span class="arch-node-icon">👤</span> User Service</div>
+          <div class="arch-node"><span class="arch-node-icon">🛍️</span> Catalog Service</div>
+          <div class="arch-node"><span class="arch-node-icon">💾</span> Wardrobe Service</div>
+          <div class="arch-node"><span class="arch-node-icon">🔔</span> Notification Service</div>
+          <div class="arch-node"><span class="arch-node-icon">📈</span> Analytics Service</div>
+        </div>
+      </div>
+      <div class="arch-connector">↓ Message Queue (Redis + RabbitMQ) ↓</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">AI Layer</div>
+        <div class="arch-layer-content">
+          <div class="arch-node highlight"><span class="arch-node-icon">🤖</span> AI Orchestrator (FastAPI)</div>
+          <div class="arch-node highlight"><span class="arch-node-icon">🎨</span> Try-On Engine (IDM-VTON)</div>
+          <div class="arch-node highlight"><span class="arch-node-icon">✨</span> Enhancement Engine</div>
+          <div class="arch-node highlight"><span class="arch-node-icon">🎬</span> Animation Engine</div>
+        </div>
+      </div>
+      <div class="arch-connector">↓ GPU Cluster (RunPod / AWS A100) ↓</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Data Layer</div>
+        <div class="arch-layer-content">
+          <div class="arch-node"><span class="arch-node-icon">🐘</span> PostgreSQL (Primary)</div>
+          <div class="arch-node"><span class="arch-node-icon">⚡</span> Redis (Cache + Queue)</div>
+          <div class="arch-node"><span class="arch-node-icon">☁️</span> AWS S3 (Media Storage)</div>
+          <div class="arch-node"><span class="arch-node-icon">🔍</span> Elasticsearch (Search)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DATABASE SCHEMA -->
+<section class="schema-section" id="schema">
+  <div class="section-tag">Data Architecture</div>
+  <div class="section-title">Database<br/><em>Schema Design</em></div>
+  <div class="section-desc">Normalized PostgreSQL schema designed for high-throughput fashion commerce, AI job management, and rich user personalization.</div>
+
+  <div class="schema-grid">
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">👤</span>
+        <h4>users</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">email</span><span class="field-type">VARCHAR UNIQUE</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">full_name</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">phone</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">profile_photo_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">body_measurements</span><span class="field-type">JSONB</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">size_preferences</span><span class="field-type">JSONB</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">created_at</span><span class="field-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">👗</span>
+        <h4>garments</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">brand_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">name</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">category</span><span class="field-type">ENUM</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">garment_image_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">mask_image_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">fabric_metadata</span><span class="field-type">JSONB</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">price</span><span class="field-type">DECIMAL</span></div>
+      </div>
+    </div>
+
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">🪞</span>
+        <h4>tryon_sessions</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">user_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">garment_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">user_image_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">result_image_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">animation_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">status</span><span class="field-type">ENUM</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">ai_model_version</span><span class="field-type">VARCHAR</span></div>
+      </div>
+    </div>
+
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">💼</span>
+        <h4>ai_jobs</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">session_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">job_type</span><span class="field-type">ENUM</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">status</span><span class="field-type">ENUM</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">gpu_instance</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">inference_time_ms</span><span class="field-type">INTEGER</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">pipeline_config</span><span class="field-type">JSONB</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">error_log</span><span class="field-type">TEXT</span></div>
+      </div>
+    </div>
+
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">🗂️</span>
+        <h4>wardrobes</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">user_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key">🔗</span><span class="field-name">session_id</span><span class="field-type">UUID FK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">collection_name</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">notes</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">is_favourite</span><span class="field-type">BOOLEAN</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">occasion_tags</span><span class="field-type">TEXT[]</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">saved_at</span><span class="field-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <div class="schema-table">
+      <div class="schema-header">
+        <span class="schema-header-icon">🏪</span>
+        <h4>brands</h4>
+      </div>
+      <div class="schema-fields">
+        <div class="schema-field"><span class="field-key">🔑</span><span class="field-name">id</span><span class="field-type">UUID PK</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">brand_name</span><span class="field-type">VARCHAR</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">api_key_hash</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">tier</span><span class="field-type">ENUM</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">webhook_url</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">monthly_quota</span><span class="field-type">INTEGER</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">active</span><span class="field-type">BOOLEAN</span></div>
+        <div class="schema-field"><span class="field-key"></span><span class="field-name">created_at</span><span class="field-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TECH STACK -->
+<section class="tech-section" id="tech">
+  <div class="section-tag">Technology</div>
+  <div class="section-title">Enterprise<br/><em>Tech Stack</em></div>
+
+  <div class="tech-grid">
+    <div class="tech-category">
+      <h3>🖥️ Frontend</h3>
+      <div class="tech-items">
+        <div class="tech-item"><span class="tech-item-icon">⚛️</span><span class="tech-item-name">Next.js 14</span><span class="tier-badge">MVP</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🎨</span><span class="tech-item-name">TailwindCSS</span><span class="tech-item-purpose">Styling</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🎭</span><span class="tech-item-name">Framer Motion</span><span class="tech-item-purpose">Animations</span></div>
+        <div class="tech-item"><span class="tech-item-icon">📱</span><span class="tech-item-name">React Native</span><span class="tech-item-purpose">Mobile App</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🔄</span><span class="tech-item-name">React Query</span><span class="tech-item-purpose">State / Cache</span></div>
+      </div>
+    </div>
+
+    <div class="tech-category">
+      <h3>⚙️ Backend</h3>
+      <div class="tech-items">
+        <div class="tech-item"><span class="tech-item-icon">🐍</span><span class="tech-item-name">FastAPI</span><span class="tier-badge">Core</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🐘</span><span class="tech-item-name">PostgreSQL</span><span class="tech-item-purpose">Primary DB</span></div>
+        <div class="tech-item"><span class="tech-item-icon">⚡</span><span class="tech-item-name">Redis</span><span class="tech-item-purpose">Cache + Queue</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🐇</span><span class="tech-item-name">RabbitMQ</span><span class="tech-item-purpose">Job Queue</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🐋</span><span class="tech-item-name">Docker + K8s</span><span class="tech-item-purpose">Deployment</span></div>
+      </div>
+    </div>
+
+    <div class="tech-category">
+      <h3>🤖 AI / ML</h3>
+      <div class="tech-items">
+        <div class="tech-item"><span class="tech-item-icon">🔥</span><span class="tech-item-name">PyTorch</span><span class="tier-badge">Core</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🤗</span><span class="tech-item-name">HuggingFace</span><span class="tech-item-purpose">Diffusers</span></div>
+        <div class="tech-item"><span class="tech-item-icon">👁️</span><span class="tech-item-name">OpenCV + SAM</span><span class="tech-item-purpose">Vision</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🦴</span><span class="tech-item-name">MediaPipe</span><span class="tech-item-purpose">Pose Est.</span></div>
+        <div class="tech-item"><span class="tech-item-icon">🎨</span><span class="tech-item-name">IDM-VTON</span><span class="tech-item-purpose">Try-On Model</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROADMAP -->
+<section class="roadmap-section" id="roadmap">
+  <div class="section-tag">Development Plan</div>
+  <div class="section-title">Build to<br/><em>Scale Roadmap</em></div>
+  <div class="section-desc">A phased startup-grade plan from MVP launch to full enterprise platform — designed to generate revenue early while scaling intelligently.</div>
+
+  <div class="roadmap-timeline">
+    <div class="roadmap-phase">
+      <div class="phase-marker active">
+        <div class="phase-number">Phase I</div>
+        <div class="phase-emoji">🚀</div>
+      </div>
+      <div class="phase-title">MVP Launch</div>
+      <div class="phase-duration">Months 1–3</div>
+      <ul class="phase-tasks">
+        <li>fal.ai API integration</li>
+        <li>Next.js web app</li>
+        <li>User auth + upload</li>
+        <li>Basic try-on flow</li>
+        <li>First 3 brand pilots</li>
+      </ul>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-marker">
+        <div class="phase-number">Phase II</div>
+        <div class="phase-emoji">🏗️</div>
+      </div>
+      <div class="phase-title">AI Build</div>
+      <div class="phase-duration">Months 4–7</div>
+      <ul class="phase-tasks">
+        <li>Deploy IDM-VTON</li>
+        <li>FastAPI AI backend</li>
+        <li>Identity preservation</li>
+        <li>HD enhancement</li>
+        <li>Mobile app (RN)</li>
+      </ul>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-marker">
+        <div class="phase-number">Phase III</div>
+        <div class="phase-emoji">🎨</div>
+      </div>
+      <div class="phase-title">Indian Fine-Tune</div>
+      <div class="phase-duration">Months 8–12</div>
+      <ul class="phase-tasks">
+        <li>Ethnic wear dataset</li>
+        <li>Fine-tune IDM-VTON</li>
+        <li>Animation engine</li>
+        <li>Wardrobe feature</li>
+        <li>Recommendation AI</li>
+      </ul>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-marker">
+        <div class="phase-number">Phase IV</div>
+        <div class="phase-emoji">🏢</div>
+      </div>
+      <div class="phase-title">Enterprise Scale</div>
+      <div class="phase-duration">Year 2</div>
+      <ul class="phase-tasks">
+        <li>Multi-brand platform</li>
+        <li>B2B API marketplace</li>
+        <li>Real-time try-on</li>
+        <li>AR integration</li>
+        <li>Series A raise</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h2>Matsya Fashion</h2>
+      <p>The next generation of luxury AI-powered fashion commerce. Where technology meets tradition, and identity meets imagination.</p>
+      <div style="margin-top:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <span class="tech-tag" style="background:rgba(201,169,110,0.1); border-color:rgba(201,169,110,0.15); color:var(--champagne);">AI-Powered</span>
+        <span class="tech-tag" style="background:rgba(201,169,110,0.1); border-color:rgba(201,169,110,0.15); color:var(--champagne);">Luxury Tech</span>
+        <span class="tech-tag" style="background:rgba(201,169,110,0.1); border-color:rgba(201,169,110,0.15); color:var(--champagne);">Indian Fashion</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li>Virtual Try-On</li>
+        <li>AI Mirror</li>
+        <li>Wardrobe</li>
+        <li>Style Assistant</li>
+        <li>Brand Portal</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Technology</h4>
+      <ul>
+        <li>AI Pipeline</li>
+        <li>IDM-VTON</li>
+        <li>API Docs</li>
+        <li>SDK</li>
+        <li>Security</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li>About Matsya</li>
+        <li>Investor Deck</li>
+        <li>Press Kit</li>
+        <li>Privacy Policy</li>
+        <li>Contact</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 <strong>Matsya Fashion</strong>. All rights reserved.</span>
+    <span style="font-family:'Cormorant Garamond',serif; font-style:italic; color:rgba(201,169,110,0.5);">See It. Try It. Love It.</span>
+    <span>Built with AI · Crafted with Love</span>
+  </div>
+</footer>
+
+<script>
+  // Smooth tab switching
+  document.querySelectorAll('.screen-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.screen-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.feature-card, .pipeline-step, .schema-table, .roadmap-phase, .tech-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  // Stagger feature cards
+  document.querySelectorAll('.feature-card').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 0.07}s`;
+  });
+  document.querySelectorAll('.pipeline-step').forEach((step, i) => {
+    step.style.transitionDelay = `${i * 0.06}s`;
+  });
+  document.querySelectorAll('.roadmap-phase').forEach((phase, i) => {
+    phase.style.transitionDelay = `${i * 0.1}s`;
+  });
+</script>
+</body>
+</html>
