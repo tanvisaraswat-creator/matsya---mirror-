@@ -31,4 +31,10 @@ for garment_name, person_name, out_name in tests:
         method="POST",
     )
     t0 = time.time()
-    with urllib.request
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.loads(resp.read())
+    ms = (time.time() - t0) * 1000
+
+    out = BASE / out_name
+    out.write_bytes(base64.b64decode(data["result_image"]))
+    print(f"[{garment_name:26s}] server={data['time_ms']:6.1f}ms  round-trip={ms:6.0f}ms  -> {out_name}")
