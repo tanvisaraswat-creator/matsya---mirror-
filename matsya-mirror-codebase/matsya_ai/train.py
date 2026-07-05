@@ -1,167 +1,139 @@
+"""GAN training: alternating D/G updates on VITON-HD + Indian ethnic pairs.
+Usage: python matsya_ai/train.py --epochs 50 --batch 4
 """
-Matsya AI — Optimised Training
-Vectorised batch einsum · ThreadPool prefetch (4 workers) · Adam · 96x96
-Usage: python -m matsya_ai.train --epochs 10 --batch 8
-"""
-import csv, time, argparse, pickle
+import sys, time, pickle, argparse, csv
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
-from PIL import Image
-from numpy.lib.stride_tricks import sliding_window_view
+from PIL import Image, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
-TRAIN_H = TRAIN_W = 96    # CPU-safe; 768x1024 dataset images are downscaled here
-ENC_CH  = 16
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
+try:
+    import torch
+    from torch.utils.data import Dataset, DataLoader
+    from torch.optim import Adam
+except ImportError:
+    sys.exit("Run: pip install torch --index-url https://download.pytorch.org/whl/cpu")
 
-# ── Vectorised conv (entire batch in one einsum) ──────────────────────────────
+from matsya_ai.model import Generator, Discriminator
+from matsya_ai.losses import TryOnLoss
 
-def conv2d(x: np.ndarray, W: np.ndarray, pad: int = 1) -> np.ndarray:
-    """x:(B,Ci,H,W)  W:(Co,Ci,3,3)  →  (B,Co,H,W)  reflect-padded."""
-    xp = np.pad(x, ((0,0),(0,0),(pad,pad),(pad,pad)), mode='reflect')
-    p  = sliding_window_view(xp, (3,3), axis=(2,3))          # (B,Ci,H,W,3,3)
-    return np.einsum('bihwkl,oikl->bohw', p, W, optimize=True).astype('float32')
-
-
-def dW(dout: np.ndarray, x: np.ndarray, pad: int = 1) -> np.ndarray:
-    """Gradient w.r.t. kernel.  dout:(B,Co,H,W)  x:(B,Ci,H,W)  →  (Co,Ci,3,3)."""
-    xp = np.pad(x, ((0,0),(0,0),(pad,pad),(pad,pad)), mode='reflect')
-    p  = sliding_window_view(xp, (3,3), axis=(2,3))
-    return np.einsum('bohw,bihwkl->oikl', dout, p, optimize=True).astype('float32')
+TRAIN_RES = 128          # 256 needs GPU; 128 is feasible on CPU
 
 
-def dx(dout: np.ndarray, W: np.ndarray, pad: int = 1) -> np.ndarray:
-    """Transposed conv — gradient w.r.t. input.
-    dout:(B,Co,H,W)  W:(Co,Ci,3,3)  →  (B,Ci,H,W)."""
-    W_t = W[:, :, ::-1, ::-1].transpose(1, 0, 2, 3)          # (Ci,Co,3,3)
-    dp  = np.pad(dout, ((0,0),(0,0),(pad,pad),(pad,pad)), mode='constant')
-    p   = sliding_window_view(dp, (3,3), axis=(2,3))          # (B,Co,H,W,3,3)
-    return np.einsum('bihwkl,oikl->bohw', p, W_t, optimize=True).astype('float32')
+def _parse():
+    p = argparse.ArgumentParser()
+    dataset_root = str(ROOT.parent / "dataset")
+    p.add_argument("--data",   nargs="+",
+                   default=[f"{dataset_root}/pairs.csv",
+                             f"{dataset_root}/indian_pairs.csv"])
+    p.add_argument("--epochs", type=int,   default=50)
+    p.add_argument("--batch",  type=int,   default=4)
+    p.add_argument("--lr",     type=float, default=2e-4)
+    p.add_argument("--out",    default="matsya_ai/checkpoints/matsya_gan_final.pkl")
+    return p.parse_args()
 
 
-# ── Adam ──────────────────────────────────────────────────────────────────────
+class PairDataset(Dataset):
+    def __init__(self, csv_paths: list[str], res: int = TRAIN_RES):
+        self.pairs, self.res = [], res
+        for cp in csv_paths:
+            if not Path(cp).exists():
+                print(f"[data] skipping missing: {cp}"); continue
+            with open(cp, newline='', encoding='utf-8') as f:
+                for row in csv.DictReader(f):
+                    p, g = row.get('model',''), row.get('garment','')
+                    if p and g and Path(p).exists() and Path(g).exists():
+                        self.pairs.append((p, g))
+        print(f"[data] {len(self.pairs)} valid pairs")
 
-class Adam:
-    def __init__(self, lr: float = 5e-4, b1: float = 0.9, b2: float = 0.999):
-        self.lr, self.b1, self.b2 = lr, b1, b2
-        self.m: dict = {}; self.v: dict = {}; self.t = 0
+    def __len__(self): return len(self.pairs)
 
-    def step(self, params: dict, grads: dict) -> None:
-        self.t += 1
-        bc1, bc2 = 1 - self.b1**self.t, 1 - self.b2**self.t
-        for k, g in grads.items():
-            self.m.setdefault(k, np.zeros_like(params[k]))
-            self.v.setdefault(k, np.zeros_like(params[k]))
-            self.m[k] = self.b1 * self.m[k] + (1 - self.b1) * g
-            self.v[k] = self.b2 * self.v[k] + (1 - self.b2) * g * g
-            params[k] -= self.lr * (self.m[k]/bc1) / (np.sqrt(self.v[k]/bc2) + 1e-8)
-
-
-# ── Data loading ──────────────────────────────────────────────────────────────
-
-def load_pairs(csv_path: Path) -> list:
-    rows = []
-    with csv_path.open() as f:
-        for r in csv.DictReader(f):
-            m, g = Path(r['model']), Path(r['garment'])
-            if m.exists() and g.exists():
-                rows.append((m, g))
-    return rows
+    def __getitem__(self, idx):
+        p_path, g_path = self.pairs[idx]
+        def load(path):
+            img = Image.open(path).convert("RGB").resize(
+                      (self.res, self.res), Image.BILINEAR)
+            arr = np.array(img, dtype='float32').transpose(2, 0, 1) / 127.5 - 1.0
+            return torch.from_numpy(arr)   # (3,H,W) in [-1,1]
+        return load(p_path), load(g_path)
 
 
-def _load_one(paths: tuple) -> tuple:
-    def _read(p):
-        return (np.array(Image.open(p).convert('RGB')
-                         .resize((TRAIN_W, TRAIN_H), Image.LANCZOS),
-                         dtype='float32').transpose(2, 0, 1) / 255.0)
-    return _read(paths[0]), _read(paths[1])
+def _save(G, D, path, meta):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'wb') as f:
+        pickle.dump({"type": "gan",
+                     "generator":     G.state_dict(),
+                     "discriminator": D.state_dict(),
+                     **meta}, f)
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+def main():
+    args   = _parse()
+    device = torch.device("cpu")
+    print(f"[train] device={device}  res={TRAIN_RES}  lr={args.lr}")
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--csv',    default='dataset/pairs.csv')
-    ap.add_argument('--epochs', type=int,   default=10)
-    ap.add_argument('--batch',  type=int,   default=8)
-    ap.add_argument('--lr',     type=float, default=5e-4)
-    ap.add_argument('--out',    default='matsya_ai/checkpoints')
-    args = ap.parse_args()
+    G = Generator().to(device)
+    D = Discriminator().to(device)
+    crit  = TryOnLoss().to(device)
+    opt_G = Adam(G.parameters(), lr=args.lr, betas=(0.5, 0.999))
+    opt_D = Adam(D.parameters(), lr=args.lr, betas=(0.5, 0.999))
 
-    ckpt_dir = Path(args.out)
-    ckpt_dir.mkdir(parents=True, exist_ok=True)
-    pairs = load_pairs(Path(args.csv))
-    if not pairs:
-        print('[error] pairs.csv empty — run dataset/extract.py first.'); return
+    ds     = PairDataset(args.data)
+    loader = DataLoader(ds, batch_size=args.batch, shuffle=True,
+                        num_workers=0, drop_last=True)
+    n_steps = len(loader)
+    best    = float('inf')
 
-    steps_per_epoch = len(pairs) // args.batch
-    print(f'[train] {len(pairs)} pairs | {TRAIN_W}x{TRAIN_H} | batch {args.batch} | '
-          f'{steps_per_epoch} steps/ep | {args.epochs} epochs | lr {args.lr}')
+    for ep in range(1, args.epochs + 1):
+        G.train(); D.train()
+        sum_g = sum_d = 0.0
+        t0 = time.time()
 
-    rng = np.random.default_rng(42)
-    enc = rng.normal(0, 0.02, (ENC_CH, 6, 3, 3)).astype('float32')
-    dec = rng.normal(0, 0.02, (3, ENC_CH, 3, 3)).astype('float32')
-    params = {'enc': enc, 'dec': dec}
-    opt    = Adam(lr=args.lr)
-    idx    = list(range(len(pairs)))
+        for step, (person, garment) in enumerate(loader, 1):
+            person, garment = person.to(device), garment.to(device)
+            inp  = torch.cat([person, garment], 1)   # (B,6,H,W)
+            real = person                              # GT = model wearing garment
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for epoch in range(1, args.epochs + 1):
-            t0 = time.time()
-            rng.shuffle(idx)
-            epoch_loss, step = 0.0, 0
+            # Discriminator step
+            with torch.no_grad():
+                fake = G(inp)
+            loss_D = crit.discriminator_loss(
+                D(torch.cat([person, real ], 1)),
+                D(torch.cat([person, fake.detach()], 1)),
+            )
+            opt_D.zero_grad(); loss_D.backward(); opt_D.step()
 
-            for start in range(0, len(idx) - args.batch + 1, args.batch):
-                batch_paths = [pairs[idx[i]] for i in range(start, start + args.batch)]
+            # Generator step
+            fake   = G(inp)
+            D_fake = D(torch.cat([person, fake], 1))
+            loss_G, parts = crit.generator_loss(fake, real, D_fake)
+            opt_G.zero_grad(); loss_G.backward(); opt_G.step()
 
-                # prefetch: 4 threads load images in parallel
-                futures = [pool.submit(_load_one, p) for p in batch_paths]
-                imgs    = [f.result() for f in futures]
+            sum_g += loss_G.item(); sum_d += loss_D.item()
+            if step % 50 == 0:
+                print(f"  ep{ep:02d} {step:03d}/{n_steps} | "
+                      f"G={sum_g/step:.3f} D={sum_d/step:.3f} "
+                      f"l1={parts['l1']:.1f} perc={parts['perc']:.2f}")
 
-                persons  = np.stack([im[0] for im in imgs])   # (B,3,H,W)
-                garments = np.stack([im[1] for im in imgs])   # (B,3,H,W)
+        avg_g = sum_g / n_steps
+        print(f"Epoch {ep:02d}/{args.epochs} | G={avg_g:.4f} "
+              f"D={sum_d/n_steps:.4f} | {time.time()-t0:.0f}s")
 
-                # ── forward ──────────────────────────────────────────────────
-                x     = np.concatenate([persons, garments], axis=1)  # (B,6,H,W)
-                h_pre = conv2d(x, params['enc'])                      # (B,16,H,W)
-                h     = np.maximum(h_pre, 0)                          # ReLU
-                out   = conv2d(h, params['dec']).clip(0, 1)           # (B,3,H,W)
+        meta = {"epoch": ep, "g_loss": avg_g, "train_res": TRAIN_RES}
+        if ep % 5 == 0:
+            ep_out = args.out.replace(".pkl", f"_ep{ep:02d}.pkl")
+            _save(G, D, ep_out, meta)
+            print(f"  [saved] {Path(ep_out).name}")
+        if avg_g < best:
+            best = avg_g
+            _save(G, D, args.out, meta)
 
-                # ── loss + backward ───────────────────────────────────────────
-                loss   = float(np.mean(np.abs(out - persons)))
-                d_out  = np.sign(out - persons) / out.size
-                d_out *= (out > 0) * (out < 1)                        # clip gate
-
-                d_dec  = dW(d_out, h)
-                d_h    = dx(d_out, params['dec']) * (h_pre > 0)       # ReLU gate
-                d_enc  = dW(d_h,   x)
-
-                opt.step(params, {'enc': d_enc / args.batch,
-                                  'dec': d_dec / args.batch})
-                epoch_loss += loss
-                step       += 1
-
-                if step % 50 == 0:
-                    print(f'  ep{epoch:02d} step {step:04d}/{steps_per_epoch} | '
-                          f'loss {epoch_loss/step:.4f}')
-
-            elapsed = time.time() - t0
-            print(f'Epoch {epoch:02d}/{args.epochs} | '
-                  f'loss {epoch_loss/max(step,1):.4f} | {elapsed:.1f}s')
-
-            if epoch % 2 == 0:
-                ckpt = ckpt_dir / f'matsya_ep{epoch:02d}.pkl'
-                with open(ckpt, 'wb') as f:
-                    pickle.dump({'warper_W': np.zeros((56,256), dtype='float32'),
-                                 'gen_enc': params['enc'], 'gen_dec': params['dec']}, f)
-                print(f'  [saved] {ckpt}')
-
-    final = ckpt_dir / 'matsya_final.pkl'
-    with open(final, 'wb') as f:
-        pickle.dump({'warper_W': np.zeros((56,256), dtype='float32'),
-                     'gen_enc': params['enc'], 'gen_dec': params['dec']}, f)
-    print(f'[done] Training complete -> {final}')
+    print(f"[train] done  best_G={best:.4f}  → {args.out}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,152 +1,115 @@
-"""
-Matsya AI — Core model definitions (ONNX / NumPy CPU-only, Python 3.13 safe).
-ClothWarper     → TPS-based garment warping
-TryOnGenerator  → U-Net fusion (person + warped garment → result)
-MatsyaAI        → orchestrates both modules
-"""
+"""GAN: U-Net Generator + PatchGAN Discriminator (PyTorch; numpy fallback)."""
+import pickle
 import numpy as np
-from PIL import Image
-from .utils import pil_to_tensor, tensor_to_pil, resize_to
+from pathlib import Path
+
+try:
+    import torch
+    import torch.nn as nn
+    TORCH = True
+except ImportError:
+    TORCH = False
 
 
-# ── Thin-Plate-Spline helpers ─────────────────────────────────────────────────
+# ── PyTorch GAN ───────────────────────────────────────────────────────────────
 
-def _tps_grid(theta: np.ndarray, h: int, w: int) -> np.ndarray:
-    """Compute sampling grid from TPS params (B,18) → (B,H,W,2)."""
-    ys = np.linspace(-1, 1, h)
-    xs = np.linspace(-1, 1, w)
-    grid_y, grid_x = np.meshgrid(ys, xs, indexing="ij")  # (H,W)
-    affine = theta[:, :6].reshape(-1, 2, 3)               # (B,2,3)
-    ones   = np.ones((1, h * w), dtype="float32")
-    coords = np.stack([grid_x.ravel(), grid_y.ravel()], 0)  # (2,H*W)
-    coords = np.concatenate([coords, ones], 0)               # (3,H*W)
-    warped = affine @ coords                                  # (B,2,H*W)
-    return warped.transpose(0, 2, 1).reshape(-1, h, w, 2)
+if TORCH:
+    class _Enc(nn.Module):
+        def __init__(self, ci, co, norm=True):
+            super().__init__()
+            layers = [nn.Conv2d(ci, co, 4, 2, 1, bias=not norm)]
+            if norm:
+                layers.append(nn.InstanceNorm2d(co, affine=True))
+            layers.append(nn.LeakyReLU(0.2, inplace=True))
+            self.blk = nn.Sequential(*layers)
+        def forward(self, x): return self.blk(x)
 
+    class _Dec(nn.Module):
+        def __init__(self, ci, co, drop=False):
+            super().__init__()
+            layers = [nn.ConvTranspose2d(ci, co, 4, 2, 1, bias=False),
+                      nn.InstanceNorm2d(co, affine=True)]
+            if drop:
+                layers.append(nn.Dropout(0.5))
+            layers.append(nn.ReLU(inplace=True))
+            self.blk = nn.Sequential(*layers)
+        def forward(self, x): return self.blk(x)
 
-def _grid_sample(src: np.ndarray, grid: np.ndarray) -> np.ndarray:
-    """Bilinear sampling. src:(B,C,H,W) grid:(B,H,W,2) → (B,C,H,W)."""
-    B, C, H, W = src.shape
-    gx = ((grid[..., 0] + 1) / 2 * (W - 1)).clip(0, W - 1)
-    gy = ((grid[..., 1] + 1) / 2 * (H - 1)).clip(0, H - 1)
-    x0, y0 = gx.astype(int), gy.astype(int)
-    x1 = (x0 + 1).clip(0, W - 1)
-    y1 = (y0 + 1).clip(0, H - 1)
-    wa = (x1 - gx) * (y1 - gy)
-    wb = (x1 - gx) * (gy - y0)
-    wc = (gx - x0) * (y1 - gy)
-    wd = (gx - x0) * (gy - y0)
-    out = np.zeros((B, C, H, W), dtype="float32")
-    for c in range(C):
-        out[:, c] = (wa * src[:, c, y0, x0] + wb * src[:, c, y1, x0]
-                   + wc * src[:, c, y0, x1] + wd * src[:, c, y1, x1])
-    return out
+    class Generator(nn.Module):
+        """U-Net: 6ch (person+garment) → 3ch try-on in [-1, 1]."""
+        def __init__(self):
+            super().__init__()
+            self.e1 = _Enc(6,   64,  norm=False)
+            self.e2 = _Enc(64,  128)
+            self.e3 = _Enc(128, 256)
+            self.e4 = _Enc(256, 512)
+            self.bn = _Enc(512, 512, norm=False)
+            self.d4 = _Dec(512,  512, drop=True)
+            self.d3 = _Dec(1024, 256)
+            self.d2 = _Dec(512,  128)
+            self.d1 = _Dec(256,  64)
+            self.out = nn.Sequential(
+                nn.ConvTranspose2d(128, 3, 4, 2, 1),
+                nn.Tanh(),
+            )
 
+        def forward(self, x):
+            e1 = self.e1(x)
+            e2 = self.e2(e1)
+            e3 = self.e3(e2)
+            e4 = self.e4(e3)
+            b  = self.bn(e4)
+            d4 = self.d4(b)
+            d3 = self.d3(torch.cat([d4, e4], 1))
+            d2 = self.d2(torch.cat([d3, e3], 1))
+            d1 = self.d1(torch.cat([d2, e2], 1))
+            return self.out(torch.cat([d1, e1], 1))
 
-# ── ClothWarper ───────────────────────────────────────────────────────────────
-
-class ClothWarper:
-    """TPS network — warps garment tensor to body shape using pose keypoints."""
-
-    def __init__(self, grid_size: int = 5):
-        self.grid_size = grid_size
-        rng = np.random.default_rng(42)
-        n_params = 6 + grid_size * grid_size * 2
-        self.W = rng.normal(0, 0.01, (n_params, 256)).astype("float32")
-
-    def forward(self, garment_t: np.ndarray, pose_t: np.ndarray) -> np.ndarray:
-        """garment_t: (1,3,H,W), pose_t: (1,17,2) → warped (1,3,H,W)."""
-        H, W = garment_t.shape[2:]
-        flat = pose_t.reshape(1, -1)                   # (1,34)
-        pad  = np.zeros((1, 256 - 34), dtype="float32")
-        feat = np.concatenate([flat, pad], axis=1)     # (1,256)
-        theta = np.tanh(feat @ self.W.T)               # (1,n_params)
-        grid  = _tps_grid(theta, H, W)                 # (1,H,W,2)
-        return _grid_sample(garment_t, grid)
-
-
-# ── TryOnGenerator ────────────────────────────────────────────────────────────
-
-class TryOnGenerator:
-    """Lightweight U-Net fusion: person + warped garment → try-on result."""
-
-    def __init__(self, channels: int = 16):
-        rng = np.random.default_rng(0)
-        self.enc = rng.normal(0, 0.02, (channels, 6, 3, 3)).astype("float32")
-        self.dec = rng.normal(0, 0.02, (3, channels, 3, 3)).astype("float32")
-
-    @staticmethod
-    def _conv(x: np.ndarray, kernel: np.ndarray) -> np.ndarray:
-        B, C_in, H, W = x.shape
-        C_out, _, kH, kW = kernel.shape
-        pH, pW = kH // 2, kW // 2
-        xp = np.pad(x, ((0,0),(0,0),(pH,pH),(pW,pW)), mode="reflect")
-        out = np.zeros((B, C_out, H, W), dtype="float32")
-        for oc in range(C_out):
-            for ic in range(C_in):
-                for ki in range(kH):
-                    for kj in range(kW):
-                        out[:, oc] += kernel[oc, ic, ki, kj] * xp[:, ic, ki:ki+H, kj:kj+W]
-        return np.maximum(out, 0)  # ReLU
-
-    def forward(self, person_t: np.ndarray, warped_t: np.ndarray) -> np.ndarray:
-        """Inputs (1,3,H,W) → (1,3,H,W)."""
-        x   = np.concatenate([person_t, warped_t], axis=1)  # (1,6,H,W)
-        enc = self._conv(x,   self.enc)                      # (1,16,H,W)
-        out = self._conv(enc, self.dec)                      # (1,3,H,W)
-        return out.clip(0, 1)
+    class Discriminator(nn.Module):
+        """PatchGAN: 6ch (person‖result) → patch real/fake scores."""
+        def __init__(self):
+            super().__init__()
+            self.net = nn.Sequential(
+                nn.Conv2d(6, 64, 4, 2, 1),
+                nn.LeakyReLU(0.2, inplace=True),
+                _Enc(64,  128),
+                _Enc(128, 256),
+                nn.Conv2d(256, 1, 4, 1, 1),
+            )
+        def forward(self, x): return self.net(x)
 
 
-# ── MatsyaAI ─────────────────────────────────────────────────────────────────
+# ── Numpy fallback (legacy checkpoint) ───────────────────────────────────────
 
-class MatsyaAI:
-    """Top-level model — wraps warper + generator with pose extraction."""
+class _NumpyGen:
+    """Runs the old 2-layer einsum model when torch is unavailable."""
+    def __init__(self, enc, dec):
+        self.enc, self.dec = enc, dec
 
-    def __init__(self):
-        self.warper    = ClothWarper()
-        self.generator = TryOnGenerator()
-        self._mp_pose  = None
+    def __call__(self, person_t: np.ndarray, garment_t: np.ndarray) -> np.ndarray:
+        from numpy.lib.stride_tricks import sliding_window_view
+        def _conv(x, W):
+            xp = np.pad(x[None], ((0,0),(0,0),(1,1),(1,1)), mode='reflect')
+            p  = sliding_window_view(xp, (3,3), axis=(2,3))
+            return np.einsum('bihwkl,oikl->bohw', p, W, optimize=True)[0].astype('float32')
+        x = np.concatenate([person_t, garment_t], axis=0)
+        h = np.maximum(_conv(x, self.enc), 0)
+        return _conv(h, self.dec).clip(0, 1)
 
-    def _get_pose(self, pil_img: Image.Image) -> np.ndarray:
-        """Extract 17 keypoints via mediapipe; fall back to centre grid."""
-        try:
-            import mediapipe as mp
-            if self._mp_pose is None:
-                self._mp_pose = mp.solutions.pose.Pose(static_image_mode=True)
-            import numpy as np
-            rgb = np.array(pil_img)
-            res = self._mp_pose.process(rgb)
-            if res.pose_landmarks:
-                lm = res.pose_landmarks.landmark[:17]
-                return np.array([[p.x, p.y] for p in lm], dtype="float32")
-        except Exception:
-            pass
-        return np.zeros((17, 2), dtype="float32") + 0.5
 
-    def forward(self, person: Image.Image, garment: Image.Image) -> Image.Image:
-        H, W = 256, 192
-        person_r  = resize_to(person,  W, H)
-        garment_r = resize_to(garment, W, H)
+# ── Unified checkpoint loader ─────────────────────────────────────────────────
 
-        p_t = pil_to_tensor(person_r)[None]   # (1,3,H,W)
-        g_t = pil_to_tensor(garment_r)[None]
+def load_checkpoint(path: str):
+    """Return (model, meta).  Handles GAN torch ckpt and legacy numpy ckpt."""
+    with open(path, 'rb') as f:
+        d = pickle.load(f)
 
-        pose    = self._get_pose(person_r)[None]          # (1,17,2)
-        warped  = self.warper.forward(g_t, pose)          # (1,3,H,W)
-        result  = self.generator.forward(p_t, warped)     # (1,3,H,W)
+    if d.get('type') == 'gan' and TORCH:
+        G = Generator()
+        G.load_state_dict(d['generator'])
+        G.eval()
+        meta = {k: v for k, v in d.items() if k != 'generator'}
+        return G, meta
 
-        return tensor_to_pil(result[0])
-
-    def save(self, path: str):
-        import pickle
-        with open(path, "wb") as f:
-            pickle.dump({"warper_W": self.warper.W, "gen_enc": self.generator.enc, "gen_dec": self.generator.dec}, f)
-
-    def load(self, path: str):
-        import pickle
-        with open(path, "rb") as f:
-            d = pickle.load(f)
-        self.warper.W        = d["warper_W"]
-        self.generator.enc   = d["gen_enc"]
-        self.generator.dec   = d["gen_dec"]
-        return self
+    # Legacy numpy checkpoint  (gen_enc / gen_dec)
+    return _NumpyGen(d['gen_enc'], d['gen_dec']), d

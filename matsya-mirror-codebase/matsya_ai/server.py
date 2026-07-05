@@ -14,14 +14,15 @@ from .inference import load_model, run_tryon
 
 _HERE   = Path(__file__).parent
 _CKPTS  = _HERE / "checkpoints"
+_GAN    = _CKPTS / "matsya_gan_final.pkl"
 _INDIAN = _CKPTS / "matsya_indian_final.pkl"
 _BASE   = _CKPTS / "matsya_final.pkl"
 
-# Prefer Indian fine-tuned model; fall back to base
 def _resolve_checkpoint() -> str:
     env = os.getenv("MATSYA_CHECKPOINT", "")
     if env and Path(env).exists(): return env
-    if _INDIAN.exists():           return str(_INDIAN)
+    for p in [_GAN, _INDIAN, _BASE]:
+        if p.exists(): return str(p)
     return str(_BASE)
 
 CHECKPOINT = _resolve_checkpoint()
@@ -31,16 +32,17 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
 
 _ready = False
-_enc = _dec = None
+_model = _meta = None
 
 
 @app.on_event("startup")
 async def startup():
-    global _ready, _enc, _dec
+    global _ready, _model, _meta
     try:
-        _enc, _dec = load_model(CHECKPOINT)
+        _model, _meta = load_model(CHECKPOINT)
         _ready = True
-        print(f"[matsya-server] ready  checkpoint={Path(CHECKPOINT).name}")
+        print(f"[matsya-server] ready  checkpoint={Path(CHECKPOINT).name}"
+              f"  type={_meta.get('type','numpy')}")
     except Exception as e:
         print(f"[matsya-server] WARNING — {e}")
 
@@ -82,18 +84,18 @@ async def health():
 @app.get("/model-info")
 async def model_info():
     ckpt_path = Path(CHECKPOINT)
+    model_type = _meta.get("type", "numpy") if _meta else "unknown"
     return {
         "checkpoint":       ckpt_path.name,
-        "checkpoint_path":  str(ckpt_path),
         "is_indian_model":  "indian" in ckpt_path.name,
+        "model_type":       model_type,
+        "gan_available":    _GAN.exists(),
         "indian_available": _INDIAN.exists(),
         "base_available":   _BASE.exists(),
-        "architecture": {
-            "enc": list(_enc.shape) if _enc is not None else None,
-            "dec": list(_dec.shape) if _dec is not None else None,
-            "infer_res": "384x384 -> 768x1024",
-        },
-        "model_loaded": _ready,
+        "architecture":     "U-Net GAN (64→512) + PatchGAN" if model_type == "gan"
+                            else "2-layer CNN (numpy)",
+        "infer_res":        "256x256 → 768x1024",
+        "model_loaded":     _ready,
     }
 
 
