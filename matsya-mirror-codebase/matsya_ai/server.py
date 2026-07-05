@@ -14,6 +14,7 @@ from .inference import load_model, run_tryon
 
 _HERE   = Path(__file__).parent
 _CKPTS  = _HERE / "checkpoints"
+_V2     = _CKPTS / "matsya_v2_final.pkl"
 _GAN    = _CKPTS / "matsya_gan_final.pkl"
 _INDIAN = _CKPTS / "matsya_indian_final.pkl"
 _BASE   = _CKPTS / "matsya_final.pkl"
@@ -21,13 +22,13 @@ _BASE   = _CKPTS / "matsya_final.pkl"
 def _resolve_checkpoint() -> str:
     env = os.getenv("MATSYA_CHECKPOINT", "")
     if env and Path(env).exists(): return env
-    for p in [_GAN, _INDIAN, _BASE]:
+    for p in [_V2, _GAN, _INDIAN, _BASE]:      # v2 → gan → indian → base
         if p.exists(): return str(p)
     return str(_BASE)
 
 CHECKPOINT = _resolve_checkpoint()
 
-app = FastAPI(title="Matsya AI", version="1.1.0")
+app = FastAPI(title="Matsya AI", version="2.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
 
@@ -85,17 +86,28 @@ async def health():
 async def model_info():
     ckpt_path = Path(CHECKPOINT)
     model_type = _meta.get("type", "numpy") if _meta else "unknown"
+    arch_map = {
+        "ganv2": "two-branch U-Net + cross-attention (v2)",
+        "gan":   "U-Net GAN (64→512) + PatchGAN (v1)",
+    }
     return {
-        "checkpoint":       ckpt_path.name,
-        "is_indian_model":  "indian" in ckpt_path.name,
-        "model_type":       model_type,
-        "gan_available":    _GAN.exists(),
-        "indian_available": _INDIAN.exists(),
-        "base_available":   _BASE.exists(),
-        "architecture":     "U-Net GAN (64→512) + PatchGAN" if model_type == "gan"
-                            else "2-layer CNN (numpy)",
-        "infer_res":        "256x256 → 768x1024",
-        "model_loaded":     _ready,
+        "checkpoint":        ckpt_path.name,
+        "architecture":      arch_map.get(model_type, "2-layer CNN (numpy)"),
+        "architecture_version": "v2" if model_type == "ganv2" else
+                                "v1" if model_type == "gan" else "legacy",
+        "model_type":        model_type,
+        "features": {
+            "pose_detection":     True,   # mediapipe 18-pt
+            "body_segmentation":  True,   # rembg + selfie seg
+            "tps_warping":        True,   # keypoint-driven TPS
+            "cross_attention":    model_type == "ganv2",
+            "torso_mask_blend":   True,
+        },
+        "v2_available":      _V2.exists(),
+        "gan_available":     _GAN.exists(),
+        "indian_available":  _INDIAN.exists(),
+        "infer_res":         "256x256 → 768x1024",
+        "model_loaded":      _ready,
     }
 
 

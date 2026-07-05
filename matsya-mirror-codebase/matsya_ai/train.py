@@ -1,5 +1,5 @@
-"""GAN training: alternating D/G updates on VITON-HD + Indian ethnic pairs.
-Usage: python matsya_ai/train.py --epochs 50 --batch 4
+"""GAN v2 training: two-branch Generator + PatchGAN Discriminator.
+Usage: python matsya_ai/train.py --epochs 30 --batch 4 --out matsya_ai/checkpoints/matsya_v2_final.pkl
 """
 import sys, time, pickle, argparse, csv
 from pathlib import Path
@@ -32,8 +32,10 @@ def _parse():
                              f"{dataset_root}/indian_pairs.csv"])
     p.add_argument("--epochs", type=int,   default=50)
     p.add_argument("--batch",  type=int,   default=4)
-    p.add_argument("--lr",     type=float, default=2e-4)
-    p.add_argument("--out",    default="matsya_ai/checkpoints/matsya_gan_final.pkl")
+    p.add_argument("--lr",         type=float, default=2e-4)
+    p.add_argument("--out",        default="matsya_ai/checkpoints/matsya_v2_final.pkl")
+    p.add_argument("--checkpoint", default=None,
+                   help="Resume/fine-tune from existing .pkl checkpoint")
     return p.parse_args()
 
 
@@ -78,6 +80,15 @@ def main():
 
     G = Generator().to(device)
     D = Discriminator().to(device)
+
+    # Load pretrained weights for fine-tuning if checkpoint provided
+    if args.checkpoint and Path(args.checkpoint).exists():
+        with open(args.checkpoint, 'rb') as f:
+            d = pickle.load(f)
+        if d.get('type') in ('gan', 'ganv2') and 'generator' in d:
+            G.load_state_dict(d['generator'], strict=False)
+            print(f"[train] fine-tuning from {Path(args.checkpoint).name}")
+
     crit  = TryOnLoss().to(device)
     opt_G = Adam(G.parameters(), lr=args.lr, betas=(0.5, 0.999))
     opt_D = Adam(D.parameters(), lr=args.lr, betas=(0.5, 0.999))
@@ -123,7 +134,7 @@ def main():
         print(f"Epoch {ep:02d}/{args.epochs} | G={avg_g:.4f} "
               f"D={sum_d/n_steps:.4f} | {time.time()-t0:.0f}s")
 
-        meta = {"epoch": ep, "g_loss": avg_g, "train_res": TRAIN_RES}
+        meta = {"epoch": ep, "g_loss": avg_g, "train_res": TRAIN_RES, "type": "ganv2"}
         if ep % 5 == 0:
             ep_out = args.out.replace(".pkl", f"_ep{ep:02d}.pkl")
             _save(G, D, ep_out, meta)
